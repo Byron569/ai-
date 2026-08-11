@@ -9,6 +9,7 @@ sys.path.insert(0, _project_root)
 
 from .config import get_settings
 from .routes import cameras, faces, events, recognition, system
+from .routes import ws
 
 settings = get_settings()
 
@@ -42,6 +43,7 @@ app.include_router(faces.router, prefix="/api")
 app.include_router(events.router, prefix="/api")
 app.include_router(recognition.router, prefix="/api")
 app.include_router(system.router, prefix="/api")
+app.include_router(ws.router)
 
 
 @app.get("/api/health")
