@@ -1,0 +1,67 @@
+# backend/app/services/face_service.py
+import uuid
+from sqlalchemy import select, func, delete
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+from ..models.identity import Identity, IdentityEmbedding
+
+
+class FaceService:
+
+    def __init__(self, db: AsyncSession):
+        self.db = db
+
+    async def list_identities(self, page: int = 1, page_size: int = 20, search: str = "") -> tuple[list[Identity], int]:
+        q = select(Identity).options(selectinload(Identity.embeddings))
+        if search:
+            q = q.where(Identity.name.ilike(f"%{search}%"))
+        count_q = select(func.count(Identity.id))
+        if search:
+            count_q = count_q.where(Identity.name.ilike(f"%{search}%"))
+        total = (await self.db.execute(count_q)).scalar() or 0
+        q = q.order_by(Identity.created_at.desc()).offset((page - 1) * page_size).limit(page_size)
+        result = await self.db.execute(q)
+        return list(result.scalars().unique().all()), total
+
+    async def get_identity(self, identity_id: uuid.UUID) -> Identity | None:
+        q = select(Identity).options(selectinload(Identity.embeddings)).where(Identity.id == identity_id)
+        return (await self.db.execute(q)).scalar_one_or_none()
+
+    async def create_identity(self, name: str, embedding: list[float], quality_score: float = 0, source: str = "camera") -> Identity:
+        ident = Identity(name=name)
+        self.db.add(ident)
+        await self.db.flush()
+        emb = IdentityEmbedding(
+            identity_id=ident.id,
+            embedding=embedding,
+            quality_score=quality_score,
+            source=source,
+        )
+        self.db.add(emb)
+        await self.db.commit()
+        return ident
+
+    async def delete_identity(self, identity_id: uuid.UUID) -> bool:
+        q = delete(Identity).where(Identity.id == identity_id)
+        result = await self.db.execute(q)
+        await self.db.commit()
+        return result.rowcount > 0
+
+    async def search_by_embedding(self, query_embedding: list[float], threshold: float = 0.4) -> tuple[uuid.UUID | None, str | None, float]:
+        """pgvector 余弦距离检索。返回 (identity_id, name, similarity)。"""
+        q = (
+            select(
+                IdentityEmbedding.identity_id,
+                Identity.name,
+                (1 - IdentityEmbedding.embedding.cosine_distance(query_embedding)).label("similarity"),
+            )
+            .join(Identity, Identity.id == IdentityEmbedding.identity_id)
+            .where((1 - IdentityEmbedding.embedding.cosine_distance(query_embedding)) >= threshold)
+            .order_by(IdentityEmbedding.embedding.cosine_distance(query_embedding))
+            .limit(1)
+        )
+        row = (await self.db.execute(q)).first()
+        if row is None:
+            return None, None, 0.0
+        return row.identity_id, row.name, float(row.similarity)
