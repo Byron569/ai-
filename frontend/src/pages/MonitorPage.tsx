@@ -3,6 +3,7 @@ import { Row, Col, Card, Tag, Empty } from 'antd';
 import { CameraOutlined, WifiOutlined } from '@ant-design/icons';
 import { useWebSocket } from '../hooks/useWebSocket';
 import { fetchCameras, CameraInfo } from '../api/cameras';
+import AlertBanner from '../components/AlertBanner';
 
 export default function MonitorPage() {
   const [cameras, setCameras] = useState<CameraInfo[]>([]);
@@ -19,30 +20,36 @@ export default function MonitorPage() {
 
   if (enabledCameras.length === 0) {
     return (
-      <Card bordered={false} style={{ borderRadius: 8, textAlign: 'center', padding: 60 }}>
-        <Empty
-          image={<CameraOutlined style={{ fontSize: 64, color: '#bbb' }} />}
-          description={
-            <span style={{ color: '#999', fontSize: 16 }}>
-              暂无启用的摄像头<br />
-              <span style={{ fontSize: 13 }}>请前往 <strong>系统设置</strong> 启用摄像头</span>
-            </span>
-          }
-        />
-      </Card>
+      <>
+        <AlertBanner />
+        <Card bordered={false} style={{ borderRadius: 8, textAlign: 'center', padding: 60 }}>
+          <Empty
+            image={<CameraOutlined style={{ fontSize: 64, color: '#bbb' }} />}
+            description={
+              <span style={{ color: '#999', fontSize: 16 }}>
+                暂无启用的摄像头<br />
+                <span style={{ fontSize: 13 }}>请前往 <strong>系统设置</strong> 启用摄像头</span>
+              </span>
+            }
+          />
+        </Card>
+      </>
     );
   }
 
   const cols = enabledCameras.length === 1 ? 24 : enabledCameras.length <= 2 ? 12 : enabledCameras.length <= 4 ? 12 : 8;
 
   return (
-    <Row gutter={[12, 12]}>
+    <>
+      <AlertBanner />
+      <Row gutter={[12, 12]}>
       {enabledCameras.map(cam => (
         <Col key={cam.id} span={cols}>
           <CameraCell cameraId={cam.id} title={cam.name || cam.id} profile={cam.profile} />
         </Col>
       ))}
     </Row>
+    </>
   );
 }
 
