@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..deps import get_db
-from ..schemas.face import IdentityOut, IdentityListOut, FaceCreateIn, FaceSearchOut, FaceUpdateIn
+from ..schemas.face import IdentityOut, IdentityListOut, FaceSearchOut, FaceUpdateIn
 from ..services.face_service import FaceService
 
 router = APIRouter(tags=["faces"])

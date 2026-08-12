@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 from sqlalchemy import (
-    String, Float, DateTime, ForeignKey, Integer, Boolean, Text, Uuid,
+    String, Float, DateTime, ForeignKey, Integer, Boolean, Uuid,
     Enum as SAEnum,
 )
 from sqlalchemy.dialects.postgresql import JSONB

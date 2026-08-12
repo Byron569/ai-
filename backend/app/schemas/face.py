@@ -18,19 +18,10 @@ class IdentityListOut(BaseModel):
     total: int
 
 
-class FaceCreateIn(BaseModel):
-    name: str = Field(..., min_length=1, max_length=128)
-    notes: str = ""
-
-
 class FaceSearchOut(BaseModel):
     identity_id: uuid.UUID | None = None
     name: str | None = None
     similarity: float
-
-
-class FaceDeleteOut(BaseModel):
-    deleted: bool
 
 
 class FaceUpdateIn(BaseModel):
