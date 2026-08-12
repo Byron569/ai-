@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Card, Row, Col, Button, Input, Modal, message, Avatar, Tag, Space } from 'antd';
-import { PlusOutlined, DeleteOutlined, SearchOutlined, UserOutlined } from '@ant-design/icons';
+import { PlusOutlined, DeleteOutlined, SearchOutlined, UserOutlined, EditOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchFaces, deleteFace, Identity } from '../api/faces';
 import FaceRegisterModal from '../components/FaceRegisterModal';
+import FaceEditModal from '../components/FaceEditModal';
 
 const colors = ['#1677ff', '#52c41a', '#fa8c16', '#722ed1', '#eb2f96', '#13c2c2'];
 
@@ -11,6 +12,7 @@ export default function FaceLibraryPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [registerOpen, setRegisterOpen] = useState(false);
+  const [editFace, setEditFace] = useState<Identity | null>(null);
   const queryClient = useQueryClient();
 
   const { data, isLoading } = useQuery({
@@ -63,6 +65,12 @@ export default function FaceLibraryPage() {
                 style={{ borderRadius: 8 }}
                 actions={[
                   <Button
+                    key="edit"
+                    type="text"
+                    icon={<EditOutlined />}
+                    onClick={() => setEditFace(face)}
+                  />,
+                  <Button
                     key="delete"
                     type="text"
                     danger
@@ -100,6 +108,7 @@ export default function FaceLibraryPage() {
       )}
 
       <FaceRegisterModal open={registerOpen} onClose={() => setRegisterOpen(false)} />
+      <FaceEditModal face={editFace} open={!!editFace} onClose={() => setEditFace(null)} />
     </div>
   );
 }

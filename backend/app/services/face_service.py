@@ -42,6 +42,30 @@ class FaceService:
         await self.db.commit()
         return ident
 
+    async def update_identity(self, identity_id: uuid.UUID, data: dict) -> Identity | None:
+        ident = await self.db.get(Identity, identity_id)
+        if ident is None:
+            return None
+        for k, v in data.items():
+            if v is not None and hasattr(ident, k):
+                setattr(ident, k, v)
+        await self.db.commit()
+        await self.db.refresh(ident)
+        return ident
+
+    async def add_embedding(self, identity_id: uuid.UUID, embedding: list[float], source: str = "image") -> bool:
+        ident = await self.db.get(Identity, identity_id)
+        if ident is None:
+            return False
+        emb = IdentityEmbedding(
+            identity_id=identity_id,
+            embedding=embedding,
+            source=source,
+        )
+        self.db.add(emb)
+        await self.db.commit()
+        return True
+
     async def delete_identity(self, identity_id: uuid.UUID) -> bool:
         q = delete(Identity).where(Identity.id == identity_id)
         result = await self.db.execute(q)

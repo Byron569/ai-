@@ -31,3 +31,8 @@ class FaceSearchOut(BaseModel):
 
 class FaceDeleteOut(BaseModel):
     deleted: bool
+
+
+class FaceUpdateIn(BaseModel):
+    name: str | None = Field(None, min_length=1, max_length=128)
+    notes: str | None = None
