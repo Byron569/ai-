@@ -53,14 +53,17 @@ async def create_face(
     detector = SCRFDDetector(model_name="buffalo_s", input_size=640, device="cpu")
     recognizer = FaceRecognizer(device="cpu")
     try:
-        bboxes, landmarks = detector.detect(img)
+        faces = detector.detect(img)
     except Exception as e:
         raise HTTPException(400, f"Face detection failed: {e}")
-    if not bboxes or len(bboxes) == 0:
+    if not faces:
         raise HTTPException(400, "No face detected in image")
 
-    largest = max(bboxes, key=lambda b: b[2] * b[3])
-    embedding = recognizer.extract(img, largest, landmarks[0] if len(landmarks) > 0 else None)
+    # 取最大脸
+    largest = max(faces, key=lambda f: (f[2]-f[0]) * (f[3]-f[1]))
+    x1, y1, x2, y2 = int(largest[0]), int(largest[1]), int(largest[2]), int(largest[3])
+    face_crop = img[y1:y2, x1:x2]
+    embedding = recognizer.get_embedding(face_crop)
     if embedding is None:
         raise HTTPException(400, "Failed to extract face embedding")
 
@@ -93,14 +96,17 @@ async def search_faces(image: UploadFile = File(...), db: AsyncSession = Depends
     detector = SCRFDDetector(model_name="buffalo_s", input_size=640, device="cpu")
     recognizer = FaceRecognizer(device="cpu")
     try:
-        bboxes, landmarks = detector.detect(img)
+        faces = detector.detect(img)
     except Exception as e:
         raise HTTPException(400, f"Face detection failed: {e}")
-    if not bboxes or len(bboxes) == 0:
+    if not faces:
         raise HTTPException(400, "No face detected")
 
-    largest = max(bboxes, key=lambda b: b[2] * b[3])
-    embedding = recognizer.extract(img, largest, landmarks[0] if len(landmarks) > 0 else None)
+    # 取最大脸
+    largest = max(faces, key=lambda f: (f[2]-f[0]) * (f[3]-f[1]))
+    x1, y1, x2, y2 = int(largest[0]), int(largest[1]), int(largest[2]), int(largest[3])
+    face_crop = img[y1:y2, x1:x2]
+    embedding = recognizer.get_embedding(face_crop)
     if embedding is None:
         raise HTTPException(400, "Failed to extract embedding")
 
