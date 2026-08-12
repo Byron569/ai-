@@ -141,10 +141,53 @@ Designed for scenarios where cloud dependency, latency, or subscription cost is 
 ### Coming Soon
 
 - [ ] TensorRT acceleration (YOLOv8-Pose 2-3x faster)
-- [ ] Web Dashboard — FastAPI + WebSocket
-- [ ] Multi-camera RTSP streaming
+- [x] Web Dashboard — FastAPI + WebSocket + React
+- [x] Multi-camera management (PostgreSQL + Web UI)
 - [ ] OpenVINO backend
 - [ ] Mobile app push notifications
+
+---
+
+## Web Dashboard (v11)
+
+> **New in v11**: The system now ships with a full web dashboard.
+
+- **Backend**: FastAPI + PostgreSQL + SQLAlchemy async + Alembic migrations
+- **Frontend**: React 18 + Vite + Ant Design 5 + TanStack React Query
+- **Real-time**: WebSocket JPEG frame streaming + event push
+- **Database**: Identities, Embeddings, Recognition Logs, Events, Cameras
+
+```
+┌─────────────────────────────────────────────────────┐
+│  Browser (localhost:3000)                            │
+│  ├── Monitor    — live video grid (WebSocket)       │
+│  ├── Face Lib   — register/search/manage identities │
+│  ├── Events     — fall/recognition/loitering alerts │
+│  └── Settings   — cameras, GPU/CPU, profile switch  │
+└──────────┬──────────────────────────────────────────┘
+           │ REST + WebSocket
+┌──────────▼──────────────────────────────────────────┐
+│  FastAPI (localhost:8000)                            │
+│  ├── PipelineManager — camera lifecycle             │
+│  ├── FaceService — pg-like vector search            │
+│  ├── EventService — alert CRUD + 30-day cleanup     │
+│  └── CameraService — device config CRUD             │
+└──────────┬──────────────────────────────────────────┘
+           │
+┌──────────▼──────────────────────────────────────────┐
+│  PostgreSQL 16 + Embedding ARRAY (512-dim)          │
+└─────────────────────────────────────────────────────┘
+```
+
+**Quick start:**
+```bash
+# Backend
+cd backend && pip install -r requirements.txt
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+
+# Frontend
+cd frontend && npm install && npm run dev
+```
 
 ---
 
