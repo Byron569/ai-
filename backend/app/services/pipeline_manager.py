@@ -6,9 +6,6 @@ import threading
 from collections import defaultdict
 from typing import Any
 
-import cv2
-import numpy as np
-
 from fastapi import WebSocket
 
 logger = logging.getLogger(__name__)
@@ -213,8 +210,9 @@ class PipelineManager:
 
     # ── JPEG encoding ────────────────────────────────────────
 
-    def encode_frame(self, frame: np.ndarray, max_height: int = 480) -> bytes:
+    def encode_frame(self, frame, max_height: int = 480) -> bytes:
         """缩放帧并编码为 JPEG。"""
+        import cv2
         h, w = frame.shape[:2]
         if h > max_height:
             scale = max_height / h
