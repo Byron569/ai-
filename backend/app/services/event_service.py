@@ -120,9 +120,8 @@ class EventService:
         return items, total
 
     async def cleanup_old_events(self, retention_days: int = 30) -> int:
-        cutoff = datetime.now(timezone.utc).replace(
-            day=datetime.now(timezone.utc).day - retention_days
-        )
+        from datetime import timedelta
+        cutoff = datetime.now(timezone.utc) - timedelta(days=retention_days)
         r1 = await self.db.execute(delete(Event).where(Event.created_at < cutoff))
         r2 = await self.db.execute(delete(RecognitionLog).where(RecognitionLog.created_at < cutoff))
         await self.db.commit()
