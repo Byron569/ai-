@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Card, Row, Col, Button, Input, Modal, message, Avatar, Tag } from 'antd';
+import { Card, Row, Col, Button, Input, Modal, message, Avatar, Tag, Space } from 'antd';
 import { PlusOutlined, DeleteOutlined, SearchOutlined, UserOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchFaces, deleteFace, Identity } from '../api/faces';

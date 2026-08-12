@@ -64,7 +64,7 @@ export default function SettingsPage() {
       {/* ── 系统资源卡片 ── */}
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
         <Col xs={24} sm={12} lg={6}>
-          <Card bordered={false} style={{ borderRadius: 8 }}>
+          <Card bordered={false} style={{ borderRadius: 8, height: '100%' }}>
             <Space align="start">
               <ThunderboltOutlined style={{ fontSize: 28, color: '#1677ff', marginTop: 4 }} />
               <div>
@@ -76,7 +76,7 @@ export default function SettingsPage() {
           </Card>
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <Card bordered={false} style={{ borderRadius: 8 }}>
+          <Card bordered={false} style={{ borderRadius: 8, height: '100%' }}>
             <Space align="start">
               <DashboardOutlined style={{ fontSize: 28, color: '#52c41a', marginTop: 4 }} />
               <div>
@@ -88,7 +88,7 @@ export default function SettingsPage() {
           </Card>
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <Card bordered={false} style={{ borderRadius: 8 }}>
+          <Card bordered={false} style={{ borderRadius: 8, height: '100%' }}>
             <Space align="start">
               <DesktopOutlined style={{ fontSize: 28, color: '#722ed1', marginTop: 4 }} />
               <div>
@@ -96,15 +96,17 @@ export default function SettingsPage() {
                 <div style={{ fontSize: 28, fontWeight: 700 }}>
                   {status?.gpu_utilization != null ? `${status.gpu_utilization}%` : 'N/A'}
                 </div>
-                {status?.gpu_memory_percent != null && (
+                {status?.gpu_memory_percent != null ? (
                   <Progress percent={Math.round(status.gpu_memory_percent)} showInfo={false} size="small" strokeColor="#722ed1" />
+                ) : (
+                  <div style={{ height: 8 }} />
                 )}
               </div>
             </Space>
           </Card>
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <Card bordered={false} style={{ borderRadius: 8 }}>
+          <Card bordered={false} style={{ borderRadius: 8, height: '100%' }}>
             <Space align="start">
               <ApiOutlined style={{ fontSize: 28, color: '#fa8c16', marginTop: 4 }} />
               <div>
@@ -112,6 +114,7 @@ export default function SettingsPage() {
                 <div style={{ fontSize: 28, fontWeight: 700 }}>
                   {activeCount} <span style={{ fontSize: 16, color: '#aaa' }}>/ {totalCount}</span>
                 </div>
+                <div style={{ height: 8 }} />
                 <Tag color={activeCount > 0 ? 'green' : 'default'}>{activeCount > 0 ? '运行中' : '无活跃'}</Tag>
               </div>
             </Space>
