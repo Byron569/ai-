@@ -1,5 +1,12 @@
 import sys
 import os
+
+if __name__ == "__main__":
+    import uvicorn
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)
+    sys.exit(0)
+
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -79,8 +86,3 @@ app.include_router(ws.router)
 @app.get("/api/health")
 async def health():
     return {"status": "ok"}
-
-
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)
