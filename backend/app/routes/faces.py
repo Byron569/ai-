@@ -52,8 +52,11 @@ async def create_face(
 
     detector = SCRFDDetector(model_name="buffalo_s", input_size=640, device="cpu")
     recognizer = FaceRecognizer(device="cpu")
-    bboxes, landmarks = detector.detect(img)
-    if len(bboxes) == 0:
+    try:
+        bboxes, landmarks = detector.detect(img)
+    except Exception as e:
+        raise HTTPException(400, f"Face detection failed: {e}")
+    if not bboxes or len(bboxes) == 0:
         raise HTTPException(400, "No face detected in image")
 
     largest = max(bboxes, key=lambda b: b[2] * b[3])
@@ -89,8 +92,11 @@ async def search_faces(image: UploadFile = File(...), db: AsyncSession = Depends
 
     detector = SCRFDDetector(model_name="buffalo_s", input_size=640, device="cpu")
     recognizer = FaceRecognizer(device="cpu")
-    bboxes, landmarks = detector.detect(img)
-    if len(bboxes) == 0:
+    try:
+        bboxes, landmarks = detector.detect(img)
+    except Exception as e:
+        raise HTTPException(400, f"Face detection failed: {e}")
+    if not bboxes or len(bboxes) == 0:
         raise HTTPException(400, "No face detected")
 
     largest = max(bboxes, key=lambda b: b[2] * b[3])
