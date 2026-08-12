@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Table, Button, Input, Space, Modal, message } from 'antd';
-import { PlusOutlined, DeleteOutlined, SearchOutlined } from '@ant-design/icons';
+import { Card, Row, Col, Button, Input, Modal, message, Avatar, Tag } from 'antd';
+import { PlusOutlined, DeleteOutlined, SearchOutlined, UserOutlined } from '@ant-design/icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchFaces, deleteFace, Identity } from '../api/faces';
 import FaceRegisterModal from '../components/FaceRegisterModal';
+
+const colors = ['#1677ff', '#52c41a', '#fa8c16', '#722ed1', '#eb2f96', '#13c2c2'];
 
 export default function FaceLibraryPage() {
   const [page, setPage] = useState(1);
@@ -24,57 +26,79 @@ export default function FaceLibraryPage() {
     },
   });
 
-  const columns = [
-    { title: '姓名', dataIndex: 'name', key: 'name' },
-    { title: '特征数', dataIndex: 'embedding_count', key: 'embedding_count' },
-    {
-      title: '注册时间', dataIndex: 'created_at', key: 'created_at',
-      render: (v: string) => new Date(v).toLocaleString(),
-    },
-    {
-      title: '操作', key: 'actions',
-      render: (_: unknown, record: Identity) => (
-        <Button
-          danger
-          icon={<DeleteOutlined />}
-          size="small"
-          onClick={() => {
-            Modal.confirm({
-              title: '确认删除',
-              content: `确定删除 "${record.name}" 吗？`,
-              onOk: () => deleteMutation.mutate(record.id),
-            });
-          }}
-        />
-      ),
-    },
-  ];
+  const faces = data?.data.items || [];
+  const total = data?.data.total || 0;
 
   return (
     <div>
-      <Space style={{ marginBottom: 16 }}>
-        <Input
-          placeholder="搜索姓名"
-          prefix={<SearchOutlined />}
-          value={search}
-          onChange={e => { setSearch(e.target.value); setPage(1); }}
-          allowClear
-        />
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => setRegisterOpen(true)}>
+      <div style={{ marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Input
+            placeholder="搜索姓名"
+            prefix={<SearchOutlined />}
+            value={search}
+            onChange={e => { setSearch(e.target.value); setPage(1); }}
+            allowClear
+            style={{ width: 260 }}
+          />
+          <Tag color="blue">{total} 人</Tag>
+        </div>
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => setRegisterOpen(true)} size="large">
           注册新人脸
         </Button>
-      </Space>
-      <Table
-        rowKey="id"
-        columns={columns}
-        dataSource={data?.data.items || []}
-        loading={isLoading}
-        pagination={{
-          current: page,
-          total: data?.data.total || 0,
-          onChange: setPage,
-        }}
-      />
+      </div>
+
+      {faces.length === 0 && !isLoading ? (
+        <Card bordered={false} style={{ borderRadius: 8, textAlign: 'center', padding: 60 }}>
+          <UserOutlined style={{ fontSize: 48, color: '#ccc' }} />
+          <div style={{ color: '#999', marginTop: 16, fontSize: 15 }}>人脸库为空，点击上方按钮注册</div>
+        </Card>
+      ) : (
+        <Row gutter={[16, 16]}>
+          {faces.map((face, i) => (
+            <Col key={face.id} xs={24} sm={12} lg={8} xl={6}>
+              <Card
+                bordered={false}
+                hoverable
+                style={{ borderRadius: 8 }}
+                actions={[
+                  <Button
+                    key="delete"
+                    type="text"
+                    danger
+                    icon={<DeleteOutlined />}
+                    onClick={() => {
+                      Modal.confirm({
+                        title: '确认删除',
+                        content: `确定删除 "${face.name}" 吗？该操作不可撤销。`,
+                        okButtonProps: { danger: true },
+                        onOk: () => deleteMutation.mutate(face.id),
+                      });
+                    }}
+                  />,
+                ]}
+              >
+                <div style={{ textAlign: 'center' }}>
+                  <Avatar
+                    size={64}
+                    icon={<UserOutlined />}
+                    style={{ backgroundColor: colors[i % colors.length], marginBottom: 12 }}
+                  />
+                  <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 4 }}>{face.name}</div>
+                  <div style={{ color: '#888', fontSize: 13, marginBottom: 8 }}>
+                    注册于 {new Date(face.created_at).toLocaleDateString()}
+                  </div>
+                  <Space>
+                    <Tag color="blue">{face.embedding_count} 个特征</Tag>
+                    {face.notes && <Tag>{face.notes}</Tag>}
+                  </Space>
+                </div>
+              </Card>
+            </Col>
+          ))}
+        </Row>
+      )}
+
       <FaceRegisterModal open={registerOpen} onClose={() => setRegisterOpen(false)} />
     </div>
   );

@@ -49,19 +49,28 @@ class FaceService:
         return result.rowcount > 0
 
     async def search_by_embedding(self, query_embedding: list[float], threshold: float = 0.4) -> tuple[uuid.UUID | None, str | None, float]:
-        """pgvector 余弦距离检索。返回 (identity_id, name, similarity)。"""
+        """余弦距离检索。返回 (identity_id, name, similarity)。"""
+        # Fetch all embeddings and compute cosine similarity manually
         q = (
-            select(
-                IdentityEmbedding.identity_id,
-                Identity.name,
-                (1 - IdentityEmbedding.embedding.cosine_distance(query_embedding)).label("similarity"),
-            )
+            select(IdentityEmbedding.identity_id, Identity.name, IdentityEmbedding.embedding)
             .join(Identity, Identity.id == IdentityEmbedding.identity_id)
-            .where((1 - IdentityEmbedding.embedding.cosine_distance(query_embedding)) >= threshold)
-            .order_by(IdentityEmbedding.embedding.cosine_distance(query_embedding))
-            .limit(1)
         )
-        row = (await self.db.execute(q)).first()
-        if row is None:
+        rows = (await self.db.execute(q)).all()
+        if not rows:
             return None, None, 0.0
-        return row.identity_id, row.name, float(row.similarity)
+
+        import numpy as np
+        q_vec = np.array(query_embedding)
+        best_id, best_name, best_sim = None, None, 0.0
+        for ident_id, name, emb in rows:
+            emb_vec = np.array(emb)
+            dot = float(np.dot(q_vec, emb_vec))
+            norm = float(np.linalg.norm(q_vec) * np.linalg.norm(emb_vec))
+            sim = dot / norm if norm > 0 else 0.0
+            if sim > best_sim:
+                best_sim = sim
+                best_id = ident_id
+                best_name = name
+        if best_sim >= threshold and best_id is not None:
+            return best_id, best_name, best_sim
+        return None, None, 0.0

@@ -3,7 +3,7 @@ from functools import lru_cache
 
 
 class Settings(BaseSettings):
-    database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/ai_monitor"
+    database_url: str = "postgresql+asyncpg://postgres:123456@localhost:5432/ai_monitor"
     app_host: str = "0.0.0.0"
     app_port: int = 8000
     debug: bool = False

@@ -1,8 +1,8 @@
 import uuid
 from datetime import datetime, timezone
 from sqlalchemy import String, Float, DateTime, ForeignKey, Text, Uuid
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from pgvector.sqlalchemy import Vector
 
 from .base import Base
 
@@ -39,7 +39,7 @@ class IdentityEmbedding(Base):
     identity_id: Mapped[uuid.UUID] = mapped_column(
         Uuid, ForeignKey("identities.id", ondelete="CASCADE"), nullable=False
     )
-    embedding = mapped_column(Vector(512), nullable=False)
+    embedding = mapped_column(ARRAY(Float), nullable=False)
     quality_score: Mapped[float] = mapped_column(Float, default=0)
     source: Mapped[str] = mapped_column(String(32), default="camera")
     created_at: Mapped[datetime] = mapped_column(

@@ -67,18 +67,18 @@ async def update_camera(camera_id: str, body: CameraUpdateIn, db: AsyncSession =
 
 
 @router.post("/cameras/{camera_id}/start")
-async def start_camera(camera_id: str, db: AsyncSession = Depends(get_db)):
+async def start_camera_endpoint(camera_id: str, db: AsyncSession = Depends(get_db)):
     svc = CameraService(db)
-    cam = await svc.get_camera(camera_id)
+    cam = await svc.update_camera(camera_id, {"enabled": True})
     if not cam:
         raise HTTPException(404, "Camera not found")
-    mgr = get_pipeline_manager()
-    ok = await mgr.start_camera(camera_id, cam.source, {"runtime": {"use_gpu": True}})
-    return {"started": ok}
+    return {"started": True, "status": "enabled"}
 
 
 @router.post("/cameras/{camera_id}/stop")
-async def stop_camera(camera_id: str):
-    mgr = get_pipeline_manager()
-    ok = await mgr.stop_camera(camera_id)
-    return {"stopped": ok}
+async def stop_camera_endpoint(camera_id: str, db: AsyncSession = Depends(get_db)):
+    svc = CameraService(db)
+    cam = await svc.update_camera(camera_id, {"enabled": False})
+    if not cam:
+        raise HTTPException(404, "Camera not found")
+    return {"stopped": True, "status": "disabled"}

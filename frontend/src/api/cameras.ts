@@ -17,3 +17,4 @@ export interface CameraInfo {
 export const fetchCameras = () => client.get<{ items: CameraInfo[] }>('/cameras');
 export const startCamera = (id: string) => client.post(`/cameras/${id}/start`);
 export const stopCamera = (id: string) => client.post(`/cameras/${id}/stop`);
+export const updateCamera = (id: string, data: Record<string, unknown>) => client.put(`/cameras/${id}`, data);
